@@ -1,38 +1,40 @@
-name: Release Changelog
+name: release
 
+# Push a tag like v1.2.3 to publish a GitHub release whose notes are built
+# from the conventional commits since the previous tag, and to prepend the
+# same notes to CHANGELOG.md on main.
 on:
   push:
     tags:
       - v[0-9]+.[0-9]+.[0-9]+
 
+permissions:
+  contents: write
+
 jobs:
   release:
-    permissions: write-all
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Update CHANGELOG
+      - name: Build changelog entry
         id: changelog
         uses: requarks/changelog-action@v1
         with:
           token: ${{ github.token }}
           tag: ${{ github.ref_name }}
 
-      - name: Create Release
-        uses: ncipollo/release-action@v1.12.0
+      - name: Create release
+        uses: ncipollo/release-action@v1
         with:
           allowUpdates: true
-          draft: false
           makeLatest: true
           name: ${{ github.ref_name }}
           body: ${{ steps.changelog.outputs.changes }}
           token: ${{ github.token }}
 
       - name: Commit CHANGELOG.md
-        uses: stefanzweifel/git-auto-commit-action@v4
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: main
           commit_message: "docs: update CHANGELOG.md for ${{ github.ref_name }} [skip ci]"

@@ -1,7 +1,12 @@
 extends:
   - '@commitlint/config-conventional'
 
+# Length limits are off: long subjects, body lines and footers are allowed.
 rules:
+  body-max-line-length:
+    - 2
+    - always
+    - Infinity
   body-max-length:
     - 2
     - always
